@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "snxz.space",
+  "name": "Space",
+  "version": "1.0.0",
+  "author": "SNXZ",
+  "license": "MIT",
+  "description": "Futuristic spatial window and workspace overview for Omarchy with native Hyprland state, per-workspace separation, live and still previews for offscreen and hidden apps, hot corners, and gestures.",
+  "icon": "assets/icon.svg",
+  "preview": "preview.png",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Overview.qml"
+  }
+}
