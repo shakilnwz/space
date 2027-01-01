@@ -194,20 +194,16 @@ Item {
                 }
             }
 
-            ThemedControl {
-                Layout.preferredWidth: Style.space(58)
-                Layout.preferredHeight: Style.space(26)
-                radius: Math.max(0, Style.cornerRadius - Style.spacing.sm)
-
-                Text {
-                    anchors.centerIn: parent
-                    text: Math.round(settingSlider.value) + settingSlider.suffix
-                    textFormat: Text.PlainText
-                    color: sliderHandle.stateColor
-                    font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.caption
-                    font.bold: settingSlider.activeFocus
-                }
+            Text {
+                Layout.preferredWidth: Style.space(52)
+                horizontalAlignment: Text.AlignRight
+                text: Math.round(settingSlider.value) + settingSlider.suffix
+                textFormat: Text.PlainText
+                color: Commons.Color.menu.text
+                opacity: 0.8
+                font.family: Style.font.menuFamily
+                font.pixelSize: Style.font.caption
+                font.bold: settingSlider.activeFocus
             }
         }
     }
@@ -264,7 +260,7 @@ Item {
                 focused: settingChoices.activeFocus && selected
                 hovered: choiceMouse.containsMouse
                 pressed: choiceMouse.pressed
-                width: choiceLabel.implicitWidth + Style.spacing.controlPaddingX * 2 + Style.space(4)
+                width: choiceLabel.implicitWidth + Style.spacing.controlPaddingX * 2
                 height: Math.max(Style.spacing.controlHeight, choiceLabel.implicitHeight + Style.spacing.controlPaddingY * 2)
 
                 Text {
@@ -274,7 +270,7 @@ Item {
                     textFormat: Text.PlainText
                     color: choice.stateColor
                     font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.caption
+                    font.pixelSize: Style.font.bodySmall
                     font.bold: choice.selected
                 }
 
@@ -393,8 +389,8 @@ Item {
         focused: activeFocus
         pressed: categoryMouse.pressed
         signal chosen(int nextIndex)
-        implicitWidth: Style.space(horizontal ? 140 : 200)
-        implicitHeight: Style.space(horizontal ? 52 : 48)
+        implicitWidth: Style.space(horizontal ? 140 : 196)
+        implicitHeight: Style.space(horizontal ? 46 : 42)
         activeFocusOnTab: selected
 
         signal entered()
@@ -436,40 +432,20 @@ Item {
             event.accepted = true;
         }
 
-        Rectangle {
-            width: Style.space(3)
-            height: parent.height * 0.52
-            radius: width / 2
-            anchors.left: parent.left
-            anchors.leftMargin: Style.space(4)
-            anchors.verticalCenter: parent.verticalCenter
-            visible: !categoryButton.horizontal && categoryButton.selected
-            color: Commons.Color.accent
-        }
-
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Style.space(categoryButton.horizontal ? 8 : 16)
+            anchors.leftMargin: Style.space(categoryButton.horizontal ? 8 : 14)
             anchors.rightMargin: Style.space(categoryButton.horizontal ? 8 : 14)
-            spacing: Style.spacing.md
+            spacing: Style.spacing.sm
 
-            Rectangle {
-                Layout.preferredWidth: Style.space(22)
-                Layout.preferredHeight: Style.space(22)
-                radius: Math.max(Style.space(4), Style.cornerRadius / 2)
-                color: categoryButton.selected
-                    ? Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.2)
-                    : Qt.rgba(Commons.Color.menu.text.r, Commons.Color.menu.text.g, Commons.Color.menu.text.b, 0.08)
-
-                Text {
-                    anchors.centerIn: parent
-                    text: String(categoryButton.categoryIndex + 1)
-                    textFormat: Text.PlainText
-                    color: categoryButton.stateColor
-                    font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.caption
-                    font.bold: categoryButton.selected
-                }
+            Text {
+                text: String(categoryButton.categoryIndex + 1)
+                textFormat: Text.PlainText
+                color: categoryButton.stateColor
+                opacity: categoryButton.selected ? 0.9 : 0.45
+                font.family: Style.font.menuFamily
+                font.pixelSize: Style.font.caption
+                font.bold: categoryButton.selected
             }
 
             Text {
@@ -483,7 +459,6 @@ Item {
                 font.bold: categoryButton.selected
                 elide: Text.ElideRight
             }
-
         }
 
         MouseArea {
@@ -500,7 +475,7 @@ Item {
 
     component SettingsDivider: ThemeDivider {}
 
-    component SettingRow: Rectangle {
+    component SettingRow: ColumnLayout {
         id: settingRow
         default property alias controls: rowControls.data
         property string label: ""
@@ -508,55 +483,50 @@ Item {
         property bool stacked: settingsDialog.narrow
         objectName: "settingRow"
         Layout.fillWidth: true
-        implicitHeight: rowCardLayout.implicitHeight + Style.spacing.md * 2
-        radius: Style.cornerRadius
-        color: Qt.rgba(Commons.Color.menu.text.r, Commons.Color.menu.text.g, Commons.Color.menu.text.b, 0.035)
+        Layout.bottomMargin: Style.spacing.sm
+        spacing: Style.spacing.sm
         opacity: enabled ? 1 : 0.45
 
-        ColumnLayout {
-            id: rowCardLayout
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Style.spacing.md
-            spacing: Style.spacing.sm
+        SettingsDivider {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Style.spacing.xs
+        }
 
-            GridLayout {
-                Layout.fillWidth: true
-                columns: settingRow.stacked ? 1 : 2
-                columnSpacing: Style.spacing.md
-                rowSpacing: Style.spacing.sm
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: settingRow.stacked ? -1 : Style.space(180)
-                    text: settingRow.label
-                    textFormat: Text.PlainText
-                    color: Commons.Color.menu.text
-                    font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.body
-                    font.bold: true
-                    wrapMode: Text.WordWrap
-                }
-
-                RowLayout {
-                    id: rowControls
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: Style.space(300)
-                    spacing: 0
-                }
-            }
+        GridLayout {
+            Layout.fillWidth: true
+            columns: settingRow.stacked ? 1 : 2
+            columnSpacing: Style.spacing.md
+            rowSpacing: Style.spacing.sm
 
             Text {
                 Layout.fillWidth: true
-                text: settingRow.description
+                Layout.preferredWidth: settingRow.stacked ? -1 : Style.space(180)
+                text: settingRow.label
                 textFormat: Text.PlainText
                 color: Commons.Color.menu.text
-                opacity: 0.65
                 font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.caption
+                font.pixelSize: Style.font.body
+                font.bold: true
                 wrapMode: Text.WordWrap
             }
+
+            RowLayout {
+                id: rowControls
+                Layout.fillWidth: true
+                Layout.preferredWidth: Style.space(300)
+                spacing: 0
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: settingRow.description
+            textFormat: Text.PlainText
+            color: Commons.Color.menu.text
+            opacity: 0.65
+            font.family: Style.font.menuFamily
+            font.pixelSize: Style.font.caption
+            wrapMode: Text.WordWrap
         }
     }
 
@@ -1034,31 +1004,16 @@ Item {
             width: settingsPage.width - Style.spacing.md
             spacing: Style.spacing.md
 
-            ColumnLayout {
+            Text {
                 Layout.fillWidth: true
-                spacing: Style.spacing.xs
-
-                Text {
-                    Layout.fillWidth: true
-                    text: settingsView.categories[settingsPage.categoryIndex]
-                    textFormat: Text.PlainText
-                    color: Commons.Color.accent
-                    font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.caption
-                    font.bold: true
-                    font.capitalization: Font.AllUppercase
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: settingsPage.title
-                    textFormat: Text.PlainText
-                    color: Commons.Color.menu.text
-                    font.family: Style.font.menuFamily
-                    font.pixelSize: Style.font.heading
-                    font.bold: true
-                    wrapMode: Text.WordWrap
-                }
+                Layout.bottomMargin: Style.spacing.xs
+                text: settingsPage.title
+                textFormat: Text.PlainText
+                color: Commons.Color.menu.text
+                font.family: Style.font.menuFamily
+                font.pixelSize: Style.font.heading
+                font.bold: true
+                wrapMode: Text.WordWrap
             }
         }
     }
@@ -1343,48 +1298,13 @@ Item {
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.space(64)
+                Layout.preferredHeight: Style.space(52)
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Style.space(24)
-                    anchors.rightMargin: Style.space(20)
+                    anchors.rightMargin: Style.space(24)
                     spacing: Style.spacing.md
-
-                    // Geometric spatial emblem representing segmented workspace cards.
-                    Rectangle {
-                        Layout.preferredWidth: Style.space(26)
-                        Layout.preferredHeight: Style.space(26)
-                        radius: Math.max(Style.space(4), Style.cornerRadius / 2)
-                        color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.16)
-
-                        Rectangle {
-                            x: Style.space(5)
-                            y: Style.space(5)
-                            width: Style.space(7)
-                            height: Style.space(7)
-                            radius: Style.space(2)
-                            color: Commons.Color.accent
-                        }
-                        Rectangle {
-                            x: Style.space(14)
-                            y: Style.space(5)
-                            width: Style.space(7)
-                            height: Style.space(7)
-                            radius: Style.space(2)
-                            color: Commons.Color.menu.text
-                            opacity: 0.7
-                        }
-                        Rectangle {
-                            x: Style.space(5)
-                            y: Style.space(14)
-                            width: Style.space(16)
-                            height: Style.space(7)
-                            radius: Style.space(2)
-                            color: Commons.Color.accent
-                            opacity: 0.85
-                        }
-                    }
 
                     Text {
                         text: settingsView.tr("settings.title")
@@ -1393,25 +1313,6 @@ Item {
                         font.family: Style.font.menuFamily
                         font.pixelSize: Style.font.heading
                         font.bold: true
-                    }
-
-                    Rectangle {
-                        visible: !settingsDialog.narrow && aboutLinks.version !== ""
-                        Layout.preferredWidth: headerVersionText.implicitWidth + Style.spacing.md
-                        Layout.preferredHeight: Style.space(22)
-                        radius: Math.max(Style.space(4), Style.cornerRadius / 2)
-                        color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.12)
-
-                        Text {
-                            id: headerVersionText
-                            anchors.centerIn: parent
-                            text: settingsView.tr("settings.about.version").arg(aboutLinks.version)
-                            textFormat: Text.PlainText
-                            color: Commons.Color.accent
-                            font.family: Style.font.menuFamily
-                            font.pixelSize: Style.font.caption
-                            font.bold: true
-                        }
                     }
 
                     Item { Layout.fillWidth: true }
@@ -1426,25 +1327,18 @@ Item {
                         font.pixelSize: Style.font.caption
                     }
 
-                    ThemedControl {
-                        hovered: closeHeaderMouse.containsMouse
-                        pressed: closeHeaderMouse.pressed
-                        Layout.preferredWidth: Style.space(28)
-                        Layout.preferredHeight: Style.space(28)
-                        radius: Math.max(0, Style.cornerRadius - Style.spacing.sm)
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            textFormat: Text.PlainText
-                            color: parent.stateColor
-                            font.family: Style.font.menuFamily
-                            font.pixelSize: Style.font.bodySmall
-                        }
+                    Text {
+                        text: "✕"
+                        textFormat: Text.PlainText
+                        color: closeHeaderMouse.containsMouse ? Commons.Color.accent : Commons.Color.menu.text
+                        opacity: closeHeaderMouse.pressed ? 0.65 : (closeHeaderMouse.containsMouse ? 1 : 0.72)
+                        font.family: Style.font.menuFamily
+                        font.pixelSize: Style.font.bodySmall
 
                         MouseArea {
                             id: closeHeaderMouse
                             anchors.fill: parent
+                            anchors.margins: -Style.spacing.xs
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: settingsView.controller.closeSettings()
@@ -1462,12 +1356,11 @@ Item {
                 columnSpacing: 0
                 rowSpacing: 0
 
-                Rectangle {
+                Item {
                     Layout.fillWidth: settingsDialog.narrow
                     Layout.fillHeight: !settingsDialog.narrow
-                    Layout.preferredWidth: settingsDialog.narrow ? 0 : Style.space(224)
-                    Layout.preferredHeight: settingsDialog.narrow ? Style.space(52) * settingsView.navigationRows : 0
-                    color: Qt.rgba(Commons.Color.menu.text.r, Commons.Color.menu.text.g, Commons.Color.menu.text.b, 0.025)
+                    Layout.preferredWidth: settingsDialog.narrow ? 0 : Style.space(212)
+                    Layout.preferredHeight: settingsDialog.narrow ? Style.space(46) * settingsView.navigationRows : 0
 
                     GridLayout {
                         id: categoryGrid
@@ -1486,7 +1379,7 @@ Item {
                                 required property int index
                                 required property var modelData
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Style.space(settingsDialog.narrow ? 52 : 48)
+                                Layout.preferredHeight: Style.space(settingsDialog.narrow ? 46 : 42)
                                 categoryIndex: index
                                 categoryCount: settingsCategoryRepeater.count
                                 label: String(modelData)
@@ -1514,7 +1407,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.leftMargin: Style.space(18)
                         anchors.rightMargin: Style.space(18)
-                        anchors.bottomMargin: Style.space(18)
+                        anchors.bottomMargin: Style.space(16)
                         visible: !settingsDialog.narrow
                         enabled: fits
                         opacity: fits ? 1 : 0
@@ -1527,10 +1420,9 @@ Item {
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: Commons.Color.menu.text
-                            opacity: 0.72
+                            opacity: 0.45
                             font.family: Style.font.menuFamily
                             font.pixelSize: Style.font.caption
-                            font.bold: true
                         }
 
                         Text {
@@ -1538,8 +1430,8 @@ Item {
                             text: settingsView.tr("settings.about.edition")
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
-                            color: Commons.Color.accent
-                            opacity: 0.8
+                            color: Commons.Color.menu.text
+                            opacity: 0.45
                             font.family: Style.font.menuFamily
                             font.pixelSize: Style.font.caption
                         }
